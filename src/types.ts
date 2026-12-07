@@ -30,6 +30,14 @@ export interface BacklogRecommendation {
   riskAvoided: string;
 }
 
+export interface GameKPIs {
+  dau: number;
+  arppu: number;
+  d7Retention: number;
+  trustScore: number;
+  crashRate: number;
+}
+
 export interface GamePreset {
   id: string;
   name: string;
@@ -46,6 +54,12 @@ export interface GamePreset {
   engine?: string;
   monetizationModel?: string;
   stage?: string;
+  primaryFriction?: string;
+  designCorridorMin?: number;
+  designCorridorMax?: number;
+  kpis?: GameKPIs;
+  weapons?: CombatSimParams[];
+  tasks?: TaskItem[];
 }
 
 // Features from mohammad7210/GameOS.git
@@ -112,5 +126,6 @@ export interface CopilotMessage {
     targetWeapon: string;
     diffSnippet: string;
     predictedTtkDelta: string;
+    suggestedParams?: Partial<CombatSimParams>;
   };
 }

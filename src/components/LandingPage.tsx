@@ -1,15 +1,20 @@
 import React from 'react';
 import { 
-  Gamepad2, ArrowRight, ShieldCheck, Sparkles, TrendingUp, 
-  Layers, Cpu, Award, CheckCircle2, ChevronRight 
+  Gamepad2, ArrowRight, Layers, Award, ChevronRight, PlusCircle 
 } from 'lucide-react';
 import { AnimatedConsoleIntro } from './AnimatedConsoleIntro';
 
 interface Props {
   onEnterPlatform: () => void;
+  onCreateCustomGame: () => void;
+  onOpenExamples: () => void;
 }
 
-export const LandingPage: React.FC<Props> = ({ onEnterPlatform }) => {
+export const LandingPage: React.FC<Props> = ({
+  onEnterPlatform,
+  onCreateCustomGame,
+  onOpenExamples,
+}) => {
   return (
     <div className="min-h-screen bg-[#EEF2F6] text-[#0F1D38] overflow-x-hidden selection:bg-[#C5A880] selection:text-[#0F1D38]">
       
@@ -88,7 +93,15 @@ export const LandingPage: React.FC<Props> = ({ onEnterPlatform }) => {
           </button>
 
           <button
-            onClick={onEnterPlatform}
+            onClick={onCreateCustomGame}
+            className="clay-btn clay-btn-gold px-7 py-4 text-sm font-bold flex items-center gap-2 cursor-pointer"
+          >
+            <PlusCircle className="w-4 h-4 text-royal-navy" />
+            <span>Configure Your Own Game</span>
+          </button>
+
+          <button
+            onClick={onOpenExamples}
             className="clay-btn clay-btn-white px-7 py-4 text-sm font-bold text-royal-navy border border-white cursor-pointer"
           >
             <span>Explore RACK Engine & Case Studies</span>

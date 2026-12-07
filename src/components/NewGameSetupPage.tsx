@@ -1,12 +1,19 @@
 import React, { useState } from 'react';
-import { 
-  PlusCircle, Sparkles, Gamepad2, ArrowRight, ShieldCheck, 
-  Layers, CheckCircle2, AlertCircle, RefreshCw, Radio, 
-  Cpu, Rocket, Play, ChevronRight, Sliders, Database, Users
+import {
+  Sparkles,
+  Gamepad2,
+  ArrowRight,
+  CheckCircle2,
+  Radio,
+  Cpu,
+  Rocket,
+  Crosshair,
+  BarChart3,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { GamePreset, PlayerArchetype, BacklogRecommendation, PlayerSignal } from '../types';
+import { GamePreset } from '../types';
 import { soundEngine } from './AudioEngine';
+import { buildCustomGamePreset } from '../utils/gameEngine';
 
 interface Props {
   onGameCreated: (newGame: GamePreset) => void;
@@ -17,22 +24,31 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
 
-  // Form State
+  // Step 1: Game Identity & Live Economics
   const [gameTitle, setGameTitle] = useState<string>('Project Vanguard: Eclipse');
   const [studioName, setStudioName] = useState<string>('Apex Interactive Studios');
   const [genre, setGenre] = useState<string>('Co-op Extraction Shooter');
   const [stage, setStage] = useState<string>('Beta / Pre-Launch');
+  const [platform, setPlatform] = useState<string>('PC Steam / PS5 / Xbox');
+  const [engine, setEngine] = useState<string>('Unreal Engine 5');
   const [monetization, setMonetization] = useState<string>('Free-to-Play Seasonal Battle Pass + Cosmetics');
+
+  // Step 2: Live KPIs, Design Corridor, Weapon & Signals
+  const [dau, setDau] = useState<number>(48000);
+  const [arppu, setArppu] = useState<number>(12.5);
+  const [d7Retention, setD7Retention] = useState<number>(36);
+  const [corridorMin, setCorridorMin] = useState<number>(3.0);
+  const [corridorMax, setCorridorMax] = useState<number>(5.0);
+  const [customWeaponName, setCustomWeaponName] = useState<string>('Vanguard Arc Rifle');
+  const [customTargetName, setCustomTargetName] = useState<string>('Siege Colossus');
   const [primaryFriction, setPrimaryFriction] = useState<string>(
     'Player churn spike between Day 3 and Day 7 due to steep endgame weapon upgrade wall.'
   );
-  
-  // Custom Signal Feed
   const [customSignal1, setCustomSignal1] = useState<string>(
-    'The tier-4 weapon crafting requires 6 hours of repetitive resource mining. It feels like a second job.'
+    'Tier-4 weapon crafting requires 6 hours of repetitive mining. It feels like a second job.'
   );
   const [customSignal2, setCustomSignal2] = useState<string>(
-    'Matchmaking queues drop significantly late at night because solo queues get crushed by coordinated squads.'
+    'Late-night solo matchmaking queues get crushed by coordinated squads.'
   );
 
   const handleCreateGame = () => {
@@ -40,131 +56,25 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
     soundEngine.playClick(600);
 
     setTimeout(() => {
-      // Auto-generate customized archetypes based on genre
-      const archetypes: PlayerArchetype[] = [
-        {
-          id: `arch-${Date.now()}-1`,
-          name: genre.includes('Shooter') ? 'The Min-Max Competitor' : 'The Hardcore Grinder',
-          share: 36,
-          sentimentScore: 68,
-          churnRisk: 42,
-          primaryMotivation: 'Mastery, leaderboard dominance, optimized meta loadouts',
-          predictedReaction: `Sensitive to perceived time-wasting loops. High risk of departure if progression pacing is artificially gatekept.`,
-          avatarColor: '#0F1D38'
-        },
-        {
-          id: `arch-${Date.now()}-2`,
-          name: 'The Social Co-op Explorer',
-          share: 32,
-          sentimentScore: 78,
-          churnRisk: 18,
-          primaryMotivation: 'Emergent squad moments, shared rewards, casual accessibility',
-          predictedReaction: `Enjoys emergent gameplay; converts readily to cosmetic battle passes with squad-shared boosts.`,
-          avatarColor: '#C5A880'
-        },
-        {
-          id: `arch-${Date.now()}-3`,
-          name: 'The Narrative & Lore Enthusiast',
-          share: 20,
-          sentimentScore: 84,
-          churnRisk: 14,
-          primaryMotivation: 'World-building, environmental storytelling, seasonal lore arcs',
-          predictedReaction: `Strong organic community advocates on Reddit/Discord when world updates have clear stakes.`,
-          avatarColor: '#10B981'
-        },
-        {
-          id: `arch-${Date.now()}-4`,
-          name: 'The Casual Weekend Recruit',
-          share: 12,
-          sentimentScore: 54,
-          churnRisk: 62,
-          primaryMotivation: 'Low-stress fun without grueling weekly checklist anxiety',
-          predictedReaction: `High early Day-7 abandonment if onboarding mechanics are too punitive or unguided.`,
-          avatarColor: '#F59E0B'
-        }
-      ];
-
-      // Auto-generate actionable PM backlog recommendations
-      const recommendations: BacklogRecommendation[] = [
-        {
-          id: `rec-${Date.now()}-1`,
-          title: 'Dynamic Milestone Pacing & Rest-Bonus Acceleration',
-          category: 'Progression',
-          priority: 'CRITICAL',
-          impactMetric: '+28% Day-14 Retention Uplift',
-          devTimeSaved: 'Pre-validated in 1 day; saves ~3 weeks of blind balance iteration',
-          solution: `Smooth the tier-4 progression curve by introducing diminishing daily resource thresholds and squad-shared extraction bonuses for ${gameTitle}.`,
-          riskAvoided: 'Halts the 42% churn spike observed in competitive player cohorts.'
-        },
-        {
-          id: `rec-${Date.now()}-2`,
-          title: 'Squad-Protected Solo Matchmaking Quarantine',
-          category: 'Retention Loop',
-          priority: 'HIGH',
-          impactMetric: '15-20% Matchmaking Pool Expansion',
-          devTimeSaved: 'Saves estimated $1.8M in avoided player attrition',
-          solution: `Implement algorithmic matchmaking prioritization that separates coordinated 3-stacks from solo queue mercenaries during high-urgency extraction windows.`,
-          riskAvoided: 'Averts negative review-bomb spiral on Steam Community Hub.'
-        },
-        {
-          id: `rec-${Date.now()}-3`,
-          title: 'Tiered Founder Warbond with Transparency Guarantee',
-          category: 'Monetization',
-          priority: 'HIGH',
-          impactMetric: '+18% ARPPU Conversion',
-          devTimeSaved: 'Avoids multi-month community backlash cycle',
-          solution: `Structure seasonal cosmetics so premium battle pass holders unlock exclusive weapon finishes while core gameplay power remains 100% earnable via free track.`,
-          riskAvoided: 'Maintains 94% Community Trust Accuracy score across Discord and Reddit.'
-        }
-      ];
-
-      const sampleSignals: PlayerSignal[] = [
-        {
-          id: `sig-${Date.now()}-1`,
-          source: 'reddit',
-          author: 'GamerVanguard_99',
-          sentiment: 'critical',
-          text: customSignal1,
-          upvotes: 1840,
-          timestamp: '20m ago'
-        },
-        {
-          id: `sig-${Date.now()}-2`,
-          source: 'discord',
-          author: 'SquadCaptain#4401',
-          sentiment: 'negative',
-          text: customSignal2,
-          upvotes: 520,
-          timestamp: '45m ago'
-        },
-        {
-          id: `sig-${Date.now()}-3`,
-          source: 'gameplay',
-          author: 'Telemetry-Cluster-US-East',
-          sentiment: 'critical',
-          text: `Telemetry: 38% match abandonment recorded when mission timer surpasses 18 minutes under unrewarded resource deficits.`,
-          upvotes: 9999,
-          timestamp: 'Live'
-        }
-      ];
-
-      const newGamePreset: GamePreset = {
-        id: `custom-${Date.now()}`,
-        name: `${gameTitle}`,
-        genre: genre,
-        studio: studioName,
-        status: 'Active Studio System',
-        signalsCount: 8420,
-        initialSentiment: 64,
-        sampleSignals: sampleSignals,
-        archetypes: archetypes,
-        recommendations: recommendations,
-        isCustom: true,
-        platform: 'PC Steam / PS5 / Xbox',
-        engine: 'Unreal Engine 5',
-        monetizationModel: monetization,
-        stage: stage
-      };
+      const newGamePreset = buildCustomGamePreset({
+        gameTitle,
+        studioName,
+        genre,
+        stage,
+        platform,
+        engine,
+        monetization,
+        primaryFriction,
+        customSignal1,
+        customSignal2,
+        dau,
+        arppu,
+        d7Retention,
+        designCorridorMin: Math.min(corridorMin, corridorMax - 0.5),
+        designCorridorMax: Math.max(corridorMax, corridorMin + 0.5),
+        customWeaponName,
+        customTargetName,
+      });
 
       setIsGenerating(false);
       soundEngine.playSuccess();
@@ -173,29 +83,28 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
         particleCount: 50,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#0F1D38', '#C5A880', '#10B981']
+        colors: ['#0F1D38', '#C5A880', '#10B981'],
       });
 
       onGameCreated(newGamePreset);
-    }, 1200);
+    }, 650);
   };
 
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6">
-      
       {/* Header Banner */}
-      <div className="clay-card-light p-8 sm:p-10 mb-8 border border-white">
-        <div className="flex items-center justify-between pb-6 border-b border-[#DCE4ED] flex-wrap gap-4">
+      <div className="clay-card-light p-7 sm:p-9 mb-7 border border-white">
+        <div className="flex items-center justify-between pb-5 border-b border-[#DCE4ED] flex-wrap gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-royal-champagne text-royal-goldDark text-xs font-mono font-bold uppercase mb-2 border border-royal-gold/20">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Studio Onboarding Engine</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-royal-navy font-heading">
-              Configure Your Studio Game System
+              Configure Your Own Game System
             </h1>
             <p className="text-xs sm:text-sm text-royal-slate mt-1">
-              Set up GameOS for a new game title to monitor community signals, simulate 10,000 player agents, and generate customized live-service backlog tickets.
+              Every field directly configures the live Combat Simulator, 10×10 Radar, NLP Ingress, GraphRAG, and AI CoPilot — and remains editable in real time inside the console.
             </p>
           </div>
 
@@ -203,49 +112,44 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
             onClick={onCancel}
             className="clay-btn clay-btn-white px-4 py-2 text-xs font-bold text-royal-slate hover:text-royal-navy border border-white cursor-pointer"
           >
-            Cancel / Back
+            ← Back to Console
           </button>
         </div>
 
         {/* 3 Step Pills */}
         <div className="grid grid-cols-3 gap-3 mt-6">
-          <div 
-            onClick={() => setCurrentStep(1)}
-            className={`p-3 rounded-2xl cursor-pointer transition-all text-center border ${
-              currentStep === 1 ? 'clay-btn-navy text-white shadow-sm' : 'clay-card-sm text-royal-slate'
-            }`}
-          >
-            <div className="text-[10px] font-mono uppercase font-bold">Step 01</div>
-            <div className="text-xs font-bold">Game Identity</div>
-          </div>
-          <div 
-            onClick={() => setCurrentStep(2)}
-            className={`p-3 rounded-2xl cursor-pointer transition-all text-center border ${
-              currentStep === 2 ? 'clay-btn-navy text-white shadow-sm' : 'clay-card-sm text-royal-slate'
-            }`}
-          >
-            <div className="text-[10px] font-mono uppercase font-bold">Step 02</div>
-            <div className="text-xs font-bold">Signals & Symptoms</div>
-          </div>
-          <div 
-            onClick={() => setCurrentStep(3)}
-            className={`p-3 rounded-2xl cursor-pointer transition-all text-center border ${
-              currentStep === 3 ? 'clay-btn-navy text-white shadow-sm' : 'clay-card-sm text-royal-slate'
-            }`}
-          >
-            <div className="text-[10px] font-mono uppercase font-bold">Step 03</div>
-            <div className="text-xs font-bold">Review & Initialize</div>
-          </div>
+          {[
+            { id: 1, label: 'Step 01', title: 'Game Identity & Stack' },
+            { id: 2, label: 'Step 02', title: 'KPIs, Weapons & Signals' },
+            { id: 3, label: 'Step 03', title: 'Review & Launch Live' },
+          ].map((step) => (
+            <button
+              key={step.id}
+              type="button"
+              onClick={() => {
+                soundEngine.playClick(460);
+                setCurrentStep(step.id);
+              }}
+              className={`p-3 rounded-2xl cursor-pointer transition-all text-center border ${
+                currentStep === step.id
+                  ? 'clay-btn-navy text-white shadow-sm'
+                  : 'clay-card-sm text-royal-slate hover:text-royal-navy'
+              }`}
+            >
+              <div className="text-[10px] font-mono uppercase font-bold opacity-80">{step.label}</div>
+              <div className="text-xs font-bold">{step.title}</div>
+            </button>
+          ))}
         </div>
       </div>
 
       {/* STEP 1: GAME IDENTITY */}
       {currentStep === 1 && (
-        <div className="clay-card-light p-8 border border-white space-y-6 animate-fadeIn">
+        <div className="clay-card-light p-7 sm:p-8 border border-white space-y-6 animate-fadeIn">
           <div className="flex items-center gap-2">
             <Gamepad2 className="w-5 h-5 text-royal-navy" />
             <h2 className="text-lg font-bold text-royal-navy font-heading">
-              Step 1: Game & Studio Parameters
+              Step 1: Game Identity, Engine & Monetization
             </h2>
           </div>
 
@@ -302,6 +206,31 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
               </select>
             </div>
 
+            <div>
+              <label className="text-xs font-bold text-royal-navy block mb-1.5">Target Platforms</label>
+              <input
+                type="text"
+                value={platform}
+                onChange={(e) => setPlatform(e.target.value)}
+                placeholder="e.g. PC Steam / PS5 / Xbox"
+                className="w-full text-xs bg-white border border-slate-300 rounded-xl p-3 text-royal-navy font-semibold focus:outline-none focus:ring-2 focus:ring-royal-gold"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-royal-navy block mb-1.5">Core Engine</label>
+              <select
+                value={engine}
+                onChange={(e) => setEngine(e.target.value)}
+                className="w-full text-xs bg-white border border-slate-300 rounded-xl p-3 text-royal-navy font-semibold focus:outline-none focus:ring-2 focus:ring-royal-gold"
+              >
+                <option value="Unreal Engine 5">Unreal Engine 5</option>
+                <option value="Unity 6 / URP">Unity 6 / URP</option>
+                <option value="Custom C++ / Rust Engine">Custom C++ / Rust Engine</option>
+                <option value="Godot 4.x">Godot 4.x</option>
+              </select>
+            </div>
+
             <div className="sm:col-span-2">
               <label className="text-xs font-bold text-royal-navy block mb-1.5">Monetization Architecture</label>
               <select
@@ -325,33 +254,138 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
               }}
               className="clay-btn clay-btn-navy px-6 py-3 text-xs font-bold flex items-center gap-2 cursor-pointer shadow-clay-btn-navy"
             >
-              <span>Next: Signals & Friction Points</span>
+              <span>Next: KPIs, Weapons & Signals</span>
               <ArrowRight className="w-4 h-4 text-royal-goldLight" />
             </button>
           </div>
         </div>
       )}
 
-      {/* STEP 2: SIGNALS & FRICTION */}
+      {/* STEP 2: KPIS, WEAPONS & SIGNALS */}
       {currentStep === 2 && (
-        <div className="clay-card-light p-8 border border-white space-y-6 animate-fadeIn">
+        <div className="clay-card-light p-7 sm:p-8 border border-white space-y-6 animate-fadeIn">
           <div className="flex items-center gap-2">
             <Radio className="w-5 h-5 text-royal-navy" />
             <h2 className="text-lg font-bold text-royal-navy font-heading">
-              Step 2: Key Community Signals & Friction Points
+              Step 2: Live Metrics, Combat DNA & Player Signals
             </h2>
+          </div>
+
+          {/* Live Economics & Corridor */}
+          <div className="clay-inset-light p-5 rounded-2xl space-y-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-royal-navy uppercase font-mono">
+              <BarChart3 className="w-4 h-4 text-royal-goldDark" />
+              <span>Baseline Telemetry & Design DNA Corridor</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className="text-[11px] font-bold text-royal-navy block mb-1">Daily Active Users (DAU)</label>
+                <input
+                  type="number"
+                  min={100}
+                  step={500}
+                  value={dau}
+                  onChange={(e) => setDau(Math.max(100, Number(e.target.value)))}
+                  className="w-full text-xs bg-white border border-slate-300 rounded-xl p-2.5 text-royal-navy font-mono font-bold"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-royal-navy block mb-1">Current ARPPU ($)</label>
+                <input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  value={arppu}
+                  onChange={(e) => setArppu(Math.max(0, Number(e.target.value)))}
+                  className="w-full text-xs bg-white border border-slate-300 rounded-xl p-2.5 text-royal-navy font-mono font-bold"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-royal-navy block mb-1">Day-7 Retention (%)</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={99}
+                  value={d7Retention}
+                  onChange={(e) => setD7Retention(Math.min(99, Math.max(1, Number(e.target.value))))}
+                  className="w-full text-xs bg-white border border-slate-300 rounded-xl p-2.5 text-royal-navy font-mono font-bold"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label className="text-[11px] font-bold text-royal-navy block mb-1">
+                  Primary Weapon / Ability (for Combat Sim)
+                </label>
+                <div className="flex items-center gap-2">
+                  <Crosshair className="w-4 h-4 text-royal-goldDark flex-shrink-0" />
+                  <input
+                    type="text"
+                    value={customWeaponName}
+                    onChange={(e) => setCustomWeaponName(e.target.value)}
+                    placeholder="e.g. Vanguard Arc Rifle"
+                    className="w-full text-xs bg-white border border-slate-300 rounded-xl p-2.5 text-royal-navy font-semibold"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-royal-navy block mb-1">
+                  Target Enemy / Boss Archetype
+                </label>
+                <input
+                  type="text"
+                  value={customTargetName}
+                  onChange={(e) => setCustomTargetName(e.target.value)}
+                  placeholder="e.g. Siege Colossus"
+                  className="w-full text-xs bg-white border border-slate-300 rounded-xl p-2.5 text-royal-navy font-semibold"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 pt-1">
+              <div>
+                <label className="text-[11px] font-bold text-royal-navy block mb-1">
+                  Target TTK Corridor Min: {corridorMin.toFixed(1)}s
+                </label>
+                <input
+                  type="range"
+                  min="1.0"
+                  max="6.0"
+                  step="0.2"
+                  value={corridorMin}
+                  onChange={(e) => setCorridorMin(Number(e.target.value))}
+                  className="w-full accent-royal-navy cursor-pointer"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-royal-navy block mb-1">
+                  Target TTK Corridor Max: {corridorMax.toFixed(1)}s
+                </label>
+                <input
+                  type="range"
+                  min="2.0"
+                  max="8.0"
+                  step="0.2"
+                  value={corridorMax}
+                  onChange={(e) => setCorridorMax(Number(e.target.value))}
+                  className="w-full accent-royal-goldDark cursor-pointer"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="space-y-4">
             <div>
               <label className="text-xs font-bold text-royal-navy block mb-1.5">
-                Primary Live-Service Symptom / Studio Concern:
+                Primary Live-Service Symptom / Studio Bottleneck:
               </label>
               <textarea
                 value={primaryFriction}
                 onChange={(e) => setPrimaryFriction(e.target.value)}
                 rows={2}
-                placeholder="What is your biggest player retention or revenue bottleneck?"
+                placeholder="What is your biggest player retention, balance, or monetization bottleneck?"
                 className="w-full text-xs bg-white border border-slate-300 rounded-xl p-3 text-royal-navy font-medium focus:outline-none focus:ring-2 focus:ring-royal-gold resize-none"
               />
             </div>
@@ -371,7 +405,7 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
 
               <div>
                 <label className="text-xs font-bold text-royal-navy block mb-1">
-                  Sample Discord / Community Complaint:
+                  Sample Discord / Telemetry Complaint:
                 </label>
                 <textarea
                   value={customSignal2}
@@ -382,26 +416,20 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
               </div>
             </div>
 
-            {/* Ingestion Channels Checkbox Pills */}
             <div>
-              <div className="text-xs font-bold text-royal-navy mb-2">Enabled Ingestion Pipelines:</div>
+              <div className="text-xs font-bold text-royal-navy mb-2">Auto-Connected Ingestion Pipelines:</div>
               <div className="flex flex-wrap gap-2 text-xs">
-                <span className="clay-card-sm px-3 py-1 text-royal-navy font-bold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  Discord Official Guild (#feedback, #bugs)
-                </span>
-                <span className="clay-card-sm px-3 py-1 text-royal-navy font-bold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  Reddit Subreddit Ingestion
-                </span>
-                <span className="clay-card-sm px-3 py-1 text-royal-navy font-bold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  Steam Community Review Crawler
-                </span>
-                <span className="clay-card-sm px-3 py-1 text-royal-navy font-bold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  Gameplay Telemetry Cluster Webhook
-                </span>
+                {[
+                  'Discord Official Guild',
+                  'Reddit Subreddit Crawler',
+                  'Steam Review Feed',
+                  'MFMC Telemetry Webhook',
+                ].map((pipe) => (
+                  <span key={pipe} className="clay-card-sm px-3 py-1 text-royal-navy font-bold flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    {pipe}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
@@ -420,7 +448,7 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
               }}
               className="clay-btn clay-btn-navy px-6 py-3 text-xs font-bold flex items-center gap-2 cursor-pointer shadow-clay-btn-navy"
             >
-              <span>Next: Review & Initialize System</span>
+              <span>Next: Review & Launch Live</span>
               <ArrowRight className="w-4 h-4 text-royal-goldLight" />
             </button>
           </div>
@@ -429,35 +457,47 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
 
       {/* STEP 3: REVIEW & INITIALIZE */}
       {currentStep === 3 && (
-        <div className="clay-card-light p-8 border border-white space-y-6 animate-fadeIn">
+        <div className="clay-card-light p-7 sm:p-8 border border-white space-y-6 animate-fadeIn">
           <div className="flex items-center gap-2">
             <Cpu className="w-5 h-5 text-royal-goldDark" />
             <h2 className="text-lg font-bold text-royal-navy font-heading">
-              Step 3: Ready to Initialize Custom Game System
+              Step 3: Review & Launch Live Studio Console
             </h2>
           </div>
 
-          <div className="clay-inset-light p-6 rounded-2xl space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-300">
-              <span className="text-xs font-mono text-royal-slate uppercase font-bold">Configured Title:</span>
+          <div className="clay-inset-light p-6 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <span className="text-[10px] font-mono text-royal-slate uppercase font-bold block">Game Title</span>
               <span className="text-base font-black text-royal-navy font-heading">{gameTitle}</span>
             </div>
-            <div className="flex justify-between items-center pb-3 border-b border-slate-300">
-              <span className="text-xs font-mono text-royal-slate uppercase font-bold">Studio:</span>
-              <span className="text-xs font-bold text-royal-navy">{studioName}</span>
+            <div>
+              <span className="text-[10px] font-mono text-royal-slate uppercase font-bold block">Studio & Engine</span>
+              <span className="font-bold text-royal-navy">{studioName} • {engine}</span>
             </div>
-            <div className="flex justify-between items-center pb-3 border-b border-slate-300">
-              <span className="text-xs font-mono text-royal-slate uppercase font-bold">Genre & Stage:</span>
-              <span className="text-xs font-bold text-royal-navy">{genre} • {stage}</span>
+            <div>
+              <span className="text-[10px] font-mono text-royal-slate uppercase font-bold block">Genre & Stage</span>
+              <span className="font-bold text-royal-navy">{genre} • {stage}</span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-xs font-mono text-royal-slate uppercase font-bold">Monetization:</span>
-              <span className="text-xs font-bold text-royal-navy">{monetization}</span>
+            <div>
+              <span className="text-[10px] font-mono text-royal-slate uppercase font-bold block">Monetization</span>
+              <span className="font-bold text-royal-navy">{monetization}</span>
+            </div>
+            <div>
+              <span className="text-[10px] font-mono text-royal-slate uppercase font-bold block">Baseline KPIs</span>
+              <span className="font-mono font-bold text-royal-navy">
+                {dau.toLocaleString()} DAU • ${arppu.toFixed(2)} ARPPU • {d7Retention}% D7
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] font-mono text-royal-slate uppercase font-bold block">Weapon & Corridor</span>
+              <span className="font-mono font-bold text-royal-goldDark">
+                {customWeaponName} vs {customTargetName} [{corridorMin.toFixed(1)}s–{corridorMax.toFixed(1)}s]
+              </span>
             </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-royal-champagne border border-royal-gold/30 text-xs text-royal-navy leading-relaxed">
-            <span className="font-bold">Next Automated Step:</span> GameOS will instantiate your custom game telemetry stream, cluster your incoming player feedback into 4 discrete cognitive archetypes, and generate verified P0/P1 backlog items to avert player churn.
+            <span className="font-bold">Live Persistence:</span> Your game will be saved locally in your studio workspace. Once inside the console, you can edit every parameter, add weapons, ingest live signals, promote AI recommendations to the 10×10 Radar, and see every module update in real time.
           </div>
 
           <div className="pt-4 border-t border-[#DCE4ED] flex justify-between">
@@ -473,13 +513,11 @@ export const NewGameSetupPage: React.FC<Props> = ({ onGameCreated, onCancel }) =
               className="clay-btn clay-btn-navy px-8 py-3.5 text-xs font-bold flex items-center gap-2 cursor-pointer shadow-clay-btn-navy disabled:opacity-50"
             >
               <Rocket className={`w-4 h-4 text-royal-goldLight ${isGenerating ? 'animate-bounce' : ''}`} />
-              <span>{isGenerating ? 'Compiling Cognitive Weights...' : 'Initialize & Launch Game System'}</span>
+              <span>{isGenerating ? 'Compiling Studio Workspace...' : 'Launch Live Game Console'}</span>
             </button>
           </div>
         </div>
       )}
-
     </div>
   );
 };
-

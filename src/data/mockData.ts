@@ -155,6 +155,22 @@ export const GAME_PRESETS: GamePreset[] = [
     status: 'Case Study Validated',
     signalsCount: 14250,
     initialSentiment: 68,
+    platform: 'PC Steam / PS5',
+    engine: 'Autodesk Stingray (Custom)',
+    monetizationModel: 'Paid ($40) + Optional Warbond Passes',
+    stage: 'Live-Ops Active (Post-Launch)',
+    primaryFriction: 'Heavy weapon armor-penetration nerfs & late-match extraction abandonment spikes.',
+    designCorridorMin: 3.2,
+    designCorridorMax: 5.4,
+    kpis: {
+      dau: 245000,
+      arppu: 14.8,
+      d7Retention: 58,
+      trustScore: 94,
+      crashRate: 1.2
+    },
+    weapons: Object.values(WEAPON_PRESETS),
+    tasks: INITIAL_TASKS,
     sampleSignals: [
       {
         id: 'sig-1',
@@ -276,6 +292,60 @@ export const GAME_PRESETS: GamePreset[] = [
     status: 'Industry Crisis Example',
     signalsCount: 38400,
     initialSentiment: 23,
+    platform: 'PC Steam / PS5',
+    engine: 'Unreal Engine 5',
+    monetizationModel: '$40 Premium Buy-to-Play',
+    stage: 'Post-Launch Crisis Audit',
+    primaryFriction: '$40 upfront paywall in a saturated free-to-play 5v5 hero shooter market with sub-700 CCU.',
+    designCorridorMin: 2.0,
+    designCorridorMax: 3.8,
+    kpis: {
+      dau: 697,
+      arppu: 40.0,
+      d7Retention: 11,
+      trustScore: 24,
+      crashRate: 2.4
+    },
+    weapons: [
+      { weapon: 'Starburst Pulse Rifle', target: 'Tank Vanguard', distance: 24, damage: 185, falloff: 42, armorPen: 3, ping: 26 },
+      { weapon: 'Valkyrie Rail Carbine', target: 'Flanker DPS', distance: 32, damage: 240, falloff: 55, armorPen: 4, ping: 24 }
+    ],
+    tasks: [
+      {
+        id: 'conc-task-1',
+        title: 'Pivot to Free-to-Play Onboarding Tier + Legacy Founder Rewards',
+        source: 'Steam & Reddit Crisis Ingress',
+        priority: 'Critical',
+        status: 'In Progress',
+        horizon: 'Now',
+        impact: 10,
+        effort: 5,
+        assignee: 'Monetization Lead',
+        description: 'Eliminate $40 barrier to entry immediately to expand matchmaking queues above critical concurrency threshold.',
+        evidence: 'Steam peak CCU dropped to 697 concurrent players in launch week.',
+        codeRef: 'Source/Game/Store/EntitlementGateSubsystem.cpp:L44',
+        testValidation: 'Predicted 10x matchmaking pool expansion in RACK Cohort Sim.',
+        tags: ['F2P', 'Monetization', 'Critical'],
+        updated: '1h ago'
+      },
+      {
+        id: 'conc-task-2',
+        title: 'Compress Hero TTK Variance & Buff Mobility Kits',
+        source: 'Playtest Telemetry',
+        priority: 'High',
+        status: 'To Do',
+        horizon: 'Next',
+        impact: 8,
+        effort: 3,
+        assignee: 'Combat Balance Team',
+        description: 'Tighten hero TTK inside 2.0s–3.8s competitive corridor to improve duel responsiveness.',
+        evidence: '64% of beta churn occurred in low-mobility tank matchups.',
+        codeRef: 'Config/DefaultCombatBalance.ini',
+        testValidation: 'Pending Q32.32 simulation pass.',
+        tags: ['Balance', 'TTK'],
+        updated: '3h ago'
+      }
+    ],
     sampleSignals: [
       {
         id: 'sig-c1',
@@ -339,6 +409,43 @@ export const GAME_PRESETS: GamePreset[] = [
     status: '$200M Loss Pre-Mortem',
     signalsCount: 42100,
     initialSentiment: 28,
+    platform: 'PC / PS5 / Xbox Series X',
+    engine: 'Unreal Engine 4',
+    monetizationModel: '$70 AAA + Live Seasonal Battle Pass',
+    stage: 'Post-Launch Recovery',
+    primaryFriction: 'Generic live-service gunplay alienated single-player Arkham audience; 92% Day-30 drop-off.',
+    designCorridorMin: 2.4,
+    designCorridorMax: 4.5,
+    kpis: {
+      dau: 1800,
+      arppu: 70.0,
+      d7Retention: 16,
+      trustScore: 29,
+      crashRate: 3.1
+    },
+    weapons: [
+      { weapon: 'Deadshot Sniper Rig', target: 'Brute Infused', distance: 50, damage: 440, falloff: 70, armorPen: 5, ping: 30 },
+      { weapon: 'Boomerang Speed Gauntlet', target: 'Shield Trooper', distance: 12, damage: 290, falloff: 25, armorPen: 4, ping: 22 }
+    ],
+    tasks: [
+      {
+        id: 'ss-task-1',
+        title: 'Restore Character-Specific Melee & Traversal Combat Identity',
+        source: 'Reddit Sentiment Cluster',
+        priority: 'Critical',
+        status: 'In Progress',
+        horizon: 'Now',
+        impact: 10,
+        effort: 6,
+        assignee: 'Combat Design',
+        description: 'Differentiate melee/traversal kits instead of universal floating gunplay.',
+        evidence: '18.4k upvotes criticizing generic purple-weakpoint gun loop.',
+        codeRef: 'Source/Game/Heroes/MeleeComboGraphComponent.cpp',
+        testValidation: 'Target +85% combat satisfaction score.',
+        tags: ['Combat', 'Identity', 'Critical'],
+        updated: '2h ago'
+      }
+    ],
     sampleSignals: [
       {
         id: 'sig-s1',
