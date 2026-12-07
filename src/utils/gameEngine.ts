@@ -1,15 +1,24 @@
 import {
+  ActivityLogItem,
   BacklogRecommendation,
   CombatSimParams,
   CombatSimResult,
+  DecisionInFlight,
+  FeatureSimInput,
+  FeatureSimResult,
   GameKPIs,
   GamePreset,
   GraphEdge,
   GraphNode,
+  NeedsYourCallItem,
+  OutcomeRecord,
+  OverviewMetrics,
   PlayerArchetype,
   PlayerSignal,
+  PlaytestSession,
   TaskItem,
 } from '../types';
+import { DEFAULT_INTEGRATIONS } from '../data/mockData';
 
 export interface CustomGameInput {
   gameTitle: string;
@@ -340,6 +349,120 @@ export function buildCustomGamePreset(input: CustomGameInput): GamePreset {
     },
   ];
 
+  const overviewMetrics: OverviewMetrics = {
+    livePlayers: Math.round(kpis.dau * 0.18),
+    livePeak24h: Math.round(kpis.dau * 0.27),
+    avg30dPlayers: Math.round(kpis.dau * 0.21),
+    avg30dDeltaPct: kpis.d7Retention >= 40 ? 6.4 : -8.2,
+    peak30dPlayers: Math.round(kpis.dau * 0.42),
+    allTimePeak: Math.round(kpis.dau * 1.4),
+    allTimePeakLabel: input.stage,
+    recentReviewsPct: Math.min(96, Math.max(20, kpis.d7Retention + 24)),
+    recentReviewsBaselineNote: `from ${input.stage}`,
+    communityMood: Number(((64 - 55) / 50).toFixed(2)),
+    communityMoodDelta: 0.12,
+    milestoneBanner: `${input.stage} validation window active`,
+    moodHistory: [
+      { date: 'Wk 1', value: 0.22 },
+      { date: 'Wk 2', value: 0.15 },
+      { date: 'Wk 3', value: 0.04, marker: 'Content patch' },
+      { date: 'Wk 4', value: -0.05 },
+      { date: 'Wk 5', value: 0.08 },
+      { date: 'Now', value: 0.18 },
+    ],
+  };
+
+  const needsYourCall: NeedsYourCallItem[] = [
+    {
+      id: `nyc-${now}-1`,
+      title: input.primaryFriction.slice(0, 62),
+      description: `Top player friction detected in ${input.gameTitle}. Simulate mitigation before next sprint.`,
+      actionLabel: 'Simulate Fix',
+      targetSection: 'SIMULATOR',
+      severity: 'critical',
+    },
+    {
+      id: `nyc-${now}-2`,
+      title: `${input.monetization.split('+')[0].trim()} perception check`,
+      description: `Validate conversion vs player trust across ${archetypes.length} active cohorts.`,
+      actionLabel: 'Ask Boardroom',
+      targetSection: 'BOARDROOM',
+      severity: 'warning',
+    },
+  ];
+
+  const decisionsInFlight: DecisionInFlight[] = [
+    {
+      id: `dec-${now}-1`,
+      decision: `Address: ${input.primaryFriction.slice(0, 38)}`,
+      category: 'Feature',
+      call: 'Strong',
+      score: 84,
+      owner: input.studioName.split(' ')[0] || 'Studio',
+      ownerInitials: (input.studioName[0] || 'S').toUpperCase() + 'L',
+      ownerColor: '#0F1D38',
+      updated: 'Just now',
+      summary: `Pre-validated intervention targeting ${input.primaryFriction}`,
+    },
+    {
+      id: `dec-${now}-2`,
+      decision: `${input.monetization.split('+')[0].trim()} Launch Tier`,
+      category: 'Monetization',
+      call: input.monetization.includes('$40') || input.monetization.includes('$70') ? 'Risky as written' : 'Strong',
+      score: input.monetization.includes('$40') || input.monetization.includes('$70') ? 48 : 78,
+      owner: 'RACK AI',
+      ownerInitials: 'RK',
+      ownerColor: '#C5A880',
+      updated: 'Today',
+      summary: `Projected ARPPU $${kpis.arppu.toFixed(2)} across ${kpis.dau.toLocaleString()} DAU.`,
+    },
+  ];
+
+  const playtests: PlaytestSession[] = [
+    {
+      id: `pt-${now}-1`,
+      name: `${input.gameTitle} Cohort Wave 1`,
+      cohort: `${input.genre} Playtesters`,
+      date: 'This Week',
+      participants: 90,
+      completionRate: Math.min(92, kpis.d7Retention + 35),
+      funScore: 7.8,
+      keyFinding: input.primaryFriction,
+      status: 'Active',
+    },
+  ];
+
+  const activityFeed: ActivityLogItem[] = [
+    {
+      id: `act-${now}-1`,
+      actor: 'GameOS',
+      initials: 'OS',
+      color: '#0F1D38',
+      action: `initialized workspace & scored ${tasks.length} backlog items for ${input.gameTitle}`,
+      timestamp: 'Just now',
+    },
+    {
+      id: `act-${now}-2`,
+      actor: input.studioName,
+      initials: (input.studioName[0] || 'S').toUpperCase() + 'T',
+      color: '#C5A880',
+      action: `connected Discord, Reddit, Steam & Telemetry ingress for ${input.gameTitle}`,
+      timestamp: 'Just now',
+    },
+  ];
+
+  const outcomes: OutcomeRecord[] = [
+    {
+      id: `out-${now}-1`,
+      decisionTitle: `${input.gameTitle} Baseline Calibration`,
+      shippedDate: 'Baseline',
+      predictedImpact: `+${kpis.d7Retention >= 40 ? 15 : 24}% D14 Retention`,
+      actualImpact: 'Tracking live cohort signals',
+      accuracyPct: 91,
+      status: 'Monitoring',
+    },
+  ];
+
   return {
     id: `custom-${now}`,
     name: input.gameTitle.trim() || 'Untitled Studio Game',
@@ -362,6 +485,114 @@ export function buildCustomGamePreset(input: CustomGameInput): GamePreset {
     kpis,
     weapons,
     tasks,
+    overviewMetrics,
+    needsYourCall,
+    decisionsInFlight,
+    playtests,
+    activityFeed,
+    integrations: DEFAULT_INTEGRATIONS.map((i) => ({ ...i })),
+    outcomes,
+  };
+}
+
+export function ensureGameDefaults(game: GamePreset): GamePreset {
+  const kpis: GameKPIs = game.kpis || {
+    dau: 45000,
+    arppu: 12.0,
+    d7Retention: 38,
+    trustScore: game.initialSentiment || 70,
+    crashRate: 1.4,
+  };
+  return {
+    ...game,
+    kpis,
+    overviewMetrics: game.overviewMetrics || {
+      livePlayers: Math.round(kpis.dau * 0.18),
+      livePeak24h: Math.round(kpis.dau * 0.26),
+      avg30dPlayers: Math.round(kpis.dau * 0.2),
+      avg30dDeltaPct: 3.4,
+      peak30dPlayers: Math.round(kpis.dau * 0.39),
+      allTimePeak: Math.round(kpis.dau * 1.3),
+      allTimePeakLabel: game.stage || 'Live',
+      recentReviewsPct: Math.max(25, Math.min(95, game.initialSentiment)),
+      recentReviewsBaselineNote: 'last 30 days',
+      communityMood: Number(((game.initialSentiment - 50) / 50).toFixed(2)),
+      communityMoodDelta: 0.08,
+      milestoneBanner: `${game.stage || 'Live'} milestone active`,
+      moodHistory: [
+        { date: 'Wk 1', value: 0.1 },
+        { date: 'Wk 2', value: 0.04 },
+        { date: 'Wk 3', value: -0.02, marker: 'Patch' },
+        { date: 'Now', value: Number(((game.initialSentiment - 50) / 50).toFixed(2)) },
+      ],
+    },
+    needsYourCall: game.needsYourCall || [],
+    decisionsInFlight: game.decisionsInFlight || [],
+    playtests: game.playtests || [],
+    activityFeed: game.activityFeed || [],
+    integrations: game.integrations || DEFAULT_INTEGRATIONS,
+    outcomes: game.outcomes || [],
+  };
+}
+
+export function simulateFeatureDecision(input: FeatureSimInput, game: GamePreset): FeatureSimResult {
+  // Deterministic scoring model across player psychology, monetization friction, power fantasy, and effort
+  let score = 68;
+  score -= input.monetizationPressure * 4.2;
+  score -= Math.max(0, input.grindHoursRequired - 4) * 2.1;
+  score += input.powerFantasyDelta * 4.5;
+  score -= Math.max(0, input.engineeringEffort - 5) * 1.4;
+  if (input.category === 'Live Event') score += 9;
+  if (input.category === 'Feature' && input.monetizationPressure <= 3) score += 7;
+  if (input.category === 'Monetization' && input.monetizationPressure >= 6) score -= 12;
+
+  const finalScore = Math.max(8, Math.min(96, Math.round(score)));
+  const call: FeatureSimResult['call'] =
+    finalScore >= 72 ? 'Strong' : finalScore >= 45 ? 'Risky as written' : 'Likely to backfire';
+
+  const moodDelta = Number((((finalScore - 58) / 100) * 0.6).toFixed(2));
+  const retentionDeltaPct = Number((((finalScore - 55) / 100) * 34).toFixed(1));
+  const arppuDeltaPct = Number(
+    ((input.monetizationPressure * 2.4 - (finalScore < 45 ? 14 : 0) + (finalScore >= 75 ? 9 : 0))).toFixed(1)
+  );
+
+  const cohortReactions = game.archetypes.map((arch) => {
+    const isCasual = arch.name.toLowerCase().includes('casual');
+    const isCompetitor = arch.name.toLowerCase().includes('competitor') || arch.name.toLowerCase().includes('tactician') || arch.name.toLowerCase().includes('grinder');
+    let delta = Math.round((finalScore - 60) * 0.35);
+    if (isCasual && input.grindHoursRequired > 8) delta -= 14;
+    if (isCompetitor && input.powerFantasyDelta < -1) delta -= 16;
+    if (input.monetizationPressure >= 7) delta -= 12;
+
+    const reaction =
+      delta >= 8
+        ? `Responds enthusiastically to "${input.title}" — aligns with ${arch.primaryMotivation.toLowerCase()}.`
+        : delta <= -10
+        ? `High backlash risk: feels punishing on ${isCasual ? 'session time' : 'power fantasy / fairness'}.`
+        : `Mixed response — acceptable if paired with transparent progression milestones.`;
+
+    return {
+      name: arch.name,
+      reaction,
+      sentimentDelta: delta,
+    };
+  });
+
+  const summary =
+    call === 'Strong'
+      ? `Strong ship candidate (${finalScore}/100) for ${game.name}. Lifts community mood (${moodDelta >= 0 ? '+' : ''}${moodDelta}) and projected retention (${retentionDeltaPct >= 0 ? '+' : ''}${retentionDeltaPct}%).`
+      : call === 'Risky as written'
+      ? `Moderate friction detected (${finalScore}/100). Reduce grind hours (${input.grindHoursRequired}h) or monetization lock-in (${input.monetizationPressure}/10) before committing sprint capacity.`
+      : `High probability of Steam/Reddit backlash (${finalScore}/100). Protects power fantasy & DAU better to convert paid gates into optional cosmetics.`;
+
+  return {
+    score: finalScore,
+    call,
+    moodDelta,
+    retentionDeltaPct,
+    arppuDeltaPct,
+    summary,
+    cohortReactions,
   };
 }
 

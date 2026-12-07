@@ -5,22 +5,23 @@ import { ExamplesArchivePage } from './components/ExamplesArchivePage';
 import { NewGameSetupPage } from './components/NewGameSetupPage';
 import { GAME_PRESETS } from './data/mockData';
 import { GamePreset } from './types';
+import { ensureGameDefaults } from './utils/gameEngine';
 
-const STORAGE_GAMES_KEY = 'gameos_studio_games_v1';
-const STORAGE_ACTIVE_ID_KEY = 'gameos_active_game_id_v1';
+const STORAGE_GAMES_KEY = 'gameos_studio_games_v2';
+const STORAGE_ACTIVE_ID_KEY = 'gameos_active_game_id_v2';
 
 function loadSavedGames(): GamePreset[] {
   try {
     const raw = localStorage.getItem(STORAGE_GAMES_KEY);
-    if (!raw) return GAME_PRESETS;
+    if (!raw) return GAME_PRESETS.map(ensureGameDefaults);
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
+      return parsed.map(ensureGameDefaults);
     }
   } catch {
     // fallback to defaults
   }
-  return GAME_PRESETS;
+  return GAME_PRESETS.map(ensureGameDefaults);
 }
 
 export function App() {
